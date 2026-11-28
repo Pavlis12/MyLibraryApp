@@ -31,6 +31,35 @@ export class Api {
     }));
   }
 
+  async searchBookByIsbn(isbn: string): Promise<MediaItem | null> {
+    const cleanIsbn = isbn.replace(/[^0-9Xx]/g, '');
+    if (!cleanIsbn) {
+      return null;
+    }
+
+    const fields = 'key,title,author_name,cover_i,number_of_pages_median,subject';
+    const url = `https://openlibrary.org/search.json?isbn=${encodeURIComponent(cleanIsbn)}&limit=1&fields=${fields}`;
+    const response: any = await firstValueFrom(this.http.get(url));
+    const doc = response.docs?.[0];
+
+    if (!doc) {
+      return null;
+    }
+
+    return {
+      id: 'book_' + (doc.key ? doc.key.replace('/works/', '') : cleanIsbn),
+      type: 'book',
+      title: doc.title,
+      creator: doc.author_name?.[0] || 'Unknown author',
+      coverUrl: doc.cover_i
+        ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg`
+        : undefined,
+      pages: doc.number_of_pages_median,
+      genre: doc.subject?.[0],
+      status: 'planned'
+    };
+  }
+
   async searchMoviesAndSeries(query: string): Promise<MediaItem[]> {
     const url = `${this.TMDB_BASE_URL}/search/multi?api_key=${this.TMDB_API_KEY}&query=${encodeURIComponent(query)}&include_adult=false`;
     const response: any = await firstValueFrom(this.http.get(url));

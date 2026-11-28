@@ -1,6 +1,11 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
     <ion-title>Search</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="scanIsbn()">
+        <ion-icon slot="icon-only" name="barcode-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
   <ion-toolbar>
     <ion-segment [(ngModel)]="selectedCategory" (ionChange)="onSearch()">
@@ -55,7 +60,7 @@
           [disabled]="savedIds().has(item.id)"
           [color]="savedIds().has(item.id) ? 'success' : 'primary'"
           (click)="addItem(item)">
-         {{ savedIds().has(item.id) ? 'Added' : 'Add' }}
+          {{ savedIds().has(item.id) ? 'Added' : 'Add' }}
         </ion-button>
       </ion-item>
     }

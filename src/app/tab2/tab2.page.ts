@@ -1,9 +1,12 @@
-import { Component, inject , signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Capacitor } from '@capacitor/core';
+import { BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
 import {
   IonHeader,
   IonToolbar,
   IonTitle,
+  IonButtons,
   IonSegment,
   IonSegmentButton,
   IonLabel,
@@ -15,8 +18,11 @@ import {
   IonThumbnail,
   IonBadge,
   IonButton,
+  IonIcon,
   ToastController,
 } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { barcodeOutline } from 'ionicons/icons';
 import { Api } from '../services/api';
 import { Storage } from '../services/storage';
 import { MediaItem, MediaType } from '../models/media-item.model';
@@ -31,6 +37,7 @@ import { MediaItem, MediaType } from '../models/media-item.model';
     IonHeader,
     IonToolbar,
     IonTitle,
+    IonButtons,
     IonSegment,
     IonSegmentButton,
     IonLabel,
@@ -42,6 +49,7 @@ import { MediaItem, MediaType } from '../models/media-item.model';
     IonThumbnail,
     IonBadge,
     IonButton,
+    IonIcon,
   ],
 })
 export class Tab2Page {
@@ -58,9 +66,13 @@ export class Tab2Page {
   private searchId = 0;
   private debounceTimer?: ReturnType<typeof setTimeout>;
 
+  constructor() {
+    addIcons({ barcodeOutline });
+  }
+
   async ionViewWillEnter() {
     const items = await this.storage.getItems();
-    this.savedIds.set(new Set(items.map(i => i.id)));
+    this.savedIds.set(new Set(items.map((i) => i.id)));
   }
 
   onSearch() {
@@ -86,9 +98,9 @@ export class Tab2Page {
 
     if (cat !== 'book') {
       tasks.push(
-        this.api.searchMoviesAndSeries(query).then(items =>
-          cat === 'all' ? items : items.filter(i => i.type === cat)
-        )
+        this.api
+          .searchMoviesAndSeries(query)
+          .then((items) => (cat === 'all' ? items : items.filter((i) => i.type === cat))),
       );
     }
     if (cat === 'all' || cat === 'book') {
@@ -96,12 +108,12 @@ export class Tab2Page {
     }
 
     await Promise.allSettled(
-      tasks.map(async task => {
+      tasks.map(async (task) => {
         const items = await task;
         if (id === this.searchId) {
-          this.results.update(r => [...r, ...items]);
+          this.results.update((r) => [...r, ...items]);
         }
-      })
+      }),
     );
 
     if (id === this.searchId) {
@@ -109,16 +121,57 @@ export class Tab2Page {
     }
   }
 
+  async scanIsbn() {
+    if (!Capacitor.isNativePlatform()) {
+      await this.showToast('ISBN scanner works only on a mobile device', 'warning');
+      return;
+    }
+
+    try {
+      const { camera } = await BarcodeScanner.requestPermissions();
+      if (camera !== 'granted' && camera !== 'limited') {
+        await this.showToast('Camera permission denied', 'danger');
+        return;
+      }
+
+      const { barcodes } = await BarcodeScanner.scan();
+      const code = barcodes[0]?.rawValue;
+      if (!code) {
+        return;
+      }
+
+      this.selectedCategory = 'book';
+      this.searchQuery = code;
+      this.isLoading.set(true);
+      this.results.set([]);
+
+      const book = await this.api.searchBookByIsbn(code);
+      if (book) {
+        this.results.set([book]);
+      } else {
+        await this.showToast(`No book found for ISBN ${code}`, 'warning');
+      }
+    } catch {
+      await this.showToast('Scanning failed', 'danger');
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
   async addItem(item: MediaItem) {
-    this.savedIds.update(s => new Set(s).add(item.id));
+    this.savedIds.update((s) => new Set(s).add(item.id));
 
     const enriched = await this.api.enrichItemDetails(item);
     await this.storage.saveItem(enriched);
 
+    await this.showToast(`"${item.title}" added to library`, 'success');
+  }
+
+  private async showToast(message: string, color: string) {
     const toast = await this.toastCtrl.create({
-      message: `"${item.title}" added to library`,
-      duration: 1500,
-      color: 'success',
+      message,
+      duration: 2000,
+      color,
     });
     await toast.present();
   }
