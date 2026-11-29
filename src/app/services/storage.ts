@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Preferences } from '@capacitor/preferences';
-import { MediaItem } from '../models/media-item.model';
+
+import type { MediaItem } from '../models/media-item.model';
 
 //perzistentní ukládání
 @Injectable({

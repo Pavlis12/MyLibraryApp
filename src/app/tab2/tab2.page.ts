@@ -23,9 +23,10 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { barcodeOutline } from 'ionicons/icons';
+
+import type { MediaItem, MediaType } from '../models/media-item.model';
 import { Api } from '../services/api';
 import { Storage } from '../services/storage';
-import { MediaItem, MediaType } from '../models/media-item.model';
 
 @Component({
   selector: 'app-tab2',
@@ -70,17 +71,17 @@ export class Tab2Page {
     addIcons({ barcodeOutline });
   }
 
-  async ionViewWillEnter() {
+  async ionViewWillEnter(): Promise<void> {
     const items = await this.storage.getItems();
     this.savedIds.set(new Set(items.map((i) => i.id)));
   }
 
-  onSearch() {
+  onSearch(): void {
     clearTimeout(this.debounceTimer);
-    this.debounceTimer = setTimeout(() => this.search(), 300);
+    this.debounceTimer = setTimeout(() => void this.search(), 300);
   }
 
-  private async search() {
+  private async search(): Promise<void> {
     const query = this.searchQuery.trim();
     const id = ++this.searchId;
 
@@ -121,7 +122,7 @@ export class Tab2Page {
     }
   }
 
-  async scanIsbn() {
+  async scanIsbn(): Promise<void> {
     if (!Capacitor.isNativePlatform()) {
       await this.showToast('ISBN scanner works only on a mobile device', 'warning');
       return;
@@ -158,7 +159,7 @@ export class Tab2Page {
     }
   }
 
-  async addItem(item: MediaItem) {
+  async addItem(item: MediaItem): Promise<void> {
     this.savedIds.update((s) => new Set(s).add(item.id));
 
     const enriched = await this.api.enrichItemDetails(item);
@@ -167,7 +168,7 @@ export class Tab2Page {
     await this.showToast(`"${item.title}" added to library`, 'success');
   }
 
-  private async showToast(message: string, color: string) {
+  private async showToast(message: string, color: string): Promise<void> {
     const toast = await this.toastCtrl.create({
       message,
       duration: 2000,
