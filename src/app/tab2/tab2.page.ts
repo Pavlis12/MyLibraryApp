@@ -3,24 +3,23 @@ import { FormsModule } from '@angular/forms';
 import { Capacitor } from '@capacitor/core';
 import { BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
 import {
-  IonHeader,
-  IonToolbar,
-  IonTitle,
-  IonButtons,
-  IonSegment,
-  IonSegmentButton,
-  IonLabel,
-  IonSearchbar,
-  IonContent,
-  IonSpinner,
-  IonList,
-  IonItem,
-  IonThumbnail,
   IonBadge,
   IonButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
   IonIcon,
-  ToastController,
-} from '@ionic/angular';
+  IonItem,
+  IonLabel,
+  IonList,
+  IonSearchbar,
+  IonSelect,
+  IonSelectOption,
+  IonSpinner,
+  IonThumbnail,
+  IonTitle,
+  IonToolbar,
+  ToastController, IonSegmentButton } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { barcodeOutline } from 'ionicons/icons';
 
@@ -33,14 +32,14 @@ import { Storage } from '../services/storage';
   templateUrl: 'tab2.page.html',
   styleUrls: ['tab2.page.scss'],
   standalone: true,
-  imports: [
+  imports: [IonSegmentButton, 
     FormsModule,
     IonHeader,
     IonToolbar,
     IonTitle,
     IonButtons,
-    IonSegment,
-    IonSegmentButton,
+    IonSelect,
+    IonSelectOption,
     IonLabel,
     IonSearchbar,
     IonContent,

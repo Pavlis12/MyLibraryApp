@@ -1,19 +1,23 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
     <ion-title>Library</ion-title>
-    <ion-buttons slot="end">
+  </ion-toolbar>
+  <ion-toolbar>
+    <div class="filter-bar">
+      <span class="filter-label">Filter:</span>
       <ion-select
         [value]="selectedFilter()"
         (ionChange)="onFilterChange($event)"
         interface="popover"
+        fill="outline"
         aria-label="Filter library"
-        class="header-filter-select">
+        class="filter-select">
         <ion-select-option value="all">All</ion-select-option>
         <ion-select-option value="planned">Planned</ion-select-option>
         <ion-select-option value="in_progress">In Progress</ion-select-option>
         <ion-select-option value="completed">Completed</ion-select-option>
       </ion-select>
-    </ion-buttons>
+    </div>
   </ion-toolbar>
 </ion-header>
 

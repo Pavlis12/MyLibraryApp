@@ -1,7 +1,22 @@
-.header-filter-select {
-  padding-inline-end: 12px;
-  font-weight: 600;
-  color: var(--ion-color-primary);
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 16px;
+
+  .filter-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ion-color-medium);
+  }
+
+  .filter-select {
+    min-height: 36px;
+    font-size: 14px;
+    font-weight: 600;
+    --padding-start: 12px;
+    --padding-end: 12px;
+  }
 }
 
 .modal-toolbar {
@@ -100,7 +115,7 @@
     margin-left: 8px;
   }
 }
-
+ 
 .delete-btn {
   margin-top: 32px;
 }
