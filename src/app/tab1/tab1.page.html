@@ -64,19 +64,19 @@
     </ion-list>
   }
 
-  <!-- Detail položky v modálním okně -->
-  <ion-modal [isOpen]="isModalOpen()" (didDismiss)="closeDetail()">
+
+<ion-modal [isOpen]="isModalOpen()" (didDismiss)="closeDetail()">
     <ng-template>
       @if (selectedItem(); as item) {
         <ion-header>
           <ion-toolbar class="modal-toolbar">
             <ion-buttons slot="start">
-              <ion-button color="danger" fill="outline" (click)="closeDetail()">
+              <ion-button color="danger" fill="outline" class="modal-action-btn" (click)="closeDetail()">
                 Cancel
               </ion-button>
             </ion-buttons>
             <ion-buttons slot="end">
-              <ion-button color="success" fill="solid" (click)="saveDetail()">
+              <ion-button color="success" fill="solid" class="modal-action-btn" (click)="saveDetail()">
                 Save Changes
               </ion-button>
             </ion-buttons>

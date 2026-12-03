@@ -119,3 +119,18 @@
 .delete-btn {
   margin-top: 32px;
 }
+
+.modal-toolbar {
+  --min-height: 68px;
+  --padding-top: 12px;
+  --padding-bottom: 12px;
+  --padding-start: 14px;
+  --padding-end: 14px;
+}
+
+.modal-action-btn {
+  min-height: 40px;
+  font-weight: 600;
+  --padding-start: 14px;
+  --padding-end: 14px;
+}
