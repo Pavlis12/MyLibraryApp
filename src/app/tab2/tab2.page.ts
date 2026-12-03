@@ -172,6 +172,7 @@ export class Tab2Page {
       message,
       duration: 2000,
       color,
+      cssClass: 'above-tabs-toast',
     });
     await toast.present();
   }

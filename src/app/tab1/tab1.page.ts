@@ -200,6 +200,7 @@ export class Tab1Page {
       message,
       duration: 2000,
       color,
+      cssClass: 'above-tabs-toast',
     });
     await toast.present();
   }
