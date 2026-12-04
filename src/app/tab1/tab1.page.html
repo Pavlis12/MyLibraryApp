@@ -1,15 +1,170 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title> Tab 1 </ion-title>
+    <ion-title>Library</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <div class="filter-bar">
+      <span class="filter-label">Filter:</span>
+      <ion-select
+        [value]="selectedFilter()"
+        (ionChange)="onFilterChange($event)"
+        interface="popover"
+        fill="outline"
+        aria-label="Filter library"
+        class="filter-select">
+        <ion-select-option value="all">All</ion-select-option>
+        <ion-select-option value="planned">Planned</ion-select-option>
+        <ion-select-option value="in_progress">In Progress</ion-select-option>
+        <ion-select-option value="completed">Completed</ion-select-option>
+      </ion-select>
+    </div>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Tab 1</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  @if (filteredItems().length === 0) {
+    <div class="empty-state ion-text-center ion-padding">
+      <ion-icon name="library-outline" class="empty-icon"></ion-icon>
+      <h3>Nothing here yet</h3>
+      <p>
+        @if (selectedFilter() === 'all') {
+          Your library is empty. Switch to the Search tab to add books, movies, or series.
+        } @else {
+          No items in this category. Select "All" in the top-right menu to view your whole library.
+        }
+      </p>
+    </div>
+  } @else {
+    <ion-list>
+      @for (item of filteredItems(); track item.id) {
+        <ion-item button (click)="openDetail(item)">
+          <ion-thumbnail slot="start">
+            <img
+              [src]="item.coverUrl || 'https://placehold.co/100x150?text=No+Cover'"
+              [alt]="item.title" />
+          </ion-thumbnail>
 
-  <app-explore-container name="Tab 1 page"></app-explore-container>
+          <ion-label>
+            <h2>{{ item.title }}</h2>
+            <p>{{ item.creator }}</p>
+            <div class="badges-row">
+              <ion-badge color="light">{{ item.type }}</ion-badge>
+              <ion-badge [color]="getStatusColor(item.status)">
+                {{ formatStatus(item.status) }}
+              </ion-badge>
+              @if (item.rating) {
+                <span class="rating-inline">
+                  <ion-icon name="star" color="warning"></ion-icon> {{ item.rating }}/5
+                </span>
+              }
+            </div>
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+  }
+
+
+<ion-modal [isOpen]="isModalOpen()" (didDismiss)="closeDetail()">
+    <ng-template>
+      @if (selectedItem(); as item) {
+        <ion-header>
+          <ion-toolbar class="modal-toolbar">
+            <ion-buttons slot="start">
+              <ion-button color="danger" fill="outline" class="modal-action-btn" (click)="closeDetail()">
+                Cancel
+              </ion-button>
+            </ion-buttons>
+            <ion-buttons slot="end">
+              <ion-button color="success" fill="solid" class="modal-action-btn" (click)="saveDetail()">
+                Save Changes
+              </ion-button>
+            </ion-buttons>
+          </ion-toolbar>
+        </ion-header>
+
+        <ion-content class="ion-padding">
+          <div class="detail-header">
+            <img
+              [src]="item.coverUrl || 'https://placehold.co/150x220?text=No+Cover'"
+              [alt]="item.title"
+              class="detail-cover" />
+            <div class="detail-meta">
+              <h2>{{ item.title }}</h2>
+              <p class="creator">{{ item.creator }}</p>
+              @if (item.genre) {
+                <p><strong>Genre:</strong> {{ item.genre }}</p>
+              }
+              @if (item.pages) {
+                <p><strong>Pages:</strong> {{ item.pages }}</p>
+              }
+              @if (item.durationMinutes) {
+                <p><strong>Duration:</strong> {{ item.durationMinutes }} min</p>
+              }
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <ion-label class="section-title">Status</ion-label>
+            <ion-item lines="none" class="status-select-item">
+              <ion-select
+                [value]="item.status"
+                (ionChange)="setStatus($any($event).detail.value)"
+                interface="popover"
+                aria-label="Current status">
+                <ion-select-option value="planned">Planned</ion-select-option>
+                <ion-select-option value="in_progress">In Progress</ion-select-option>
+                <ion-select-option value="completed">Completed</ion-select-option>
+              </ion-select>
+            </ion-item>
+          </div>
+
+          <div class="detail-section">
+            <ion-label class="section-title">Personal rating</ion-label>
+            <div class="stars-row">
+              @for (s of [1, 2, 3, 4, 5]; track s) {
+                <ion-button fill="clear" size="small" (click)="setRating(s)">
+                  <ion-icon
+                    slot="icon-only"
+                    [name]="(item.rating || 0) >= s ? 'star' : 'star-outline'"
+                    color="warning">
+                  </ion-icon>
+                </ion-button>
+              }
+              @if (item.rating) {
+                <ion-button
+                  fill="clear"
+                  size="small"
+                  color="medium"
+                  class="clear-rating-btn"
+                  (click)="setRating(item.rating)">
+                  Clear
+                </ion-button>
+              }
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <ion-label class="section-title">Personal Notes</ion-label>
+            <ion-textarea
+              [(ngModel)]="item.note"
+              fill="outline"
+              rows="4"
+              placeholder="Write your thoughts or personal review...">
+            </ion-textarea>
+          </div>
+
+          <ion-button
+            expand="block"
+            color="danger"
+            fill="outline"
+            class="delete-btn"
+            (click)="confirmDelete()">
+            <ion-icon slot="start" name="trash-outline"></ion-icon>
+            Remove from Library
+          </ion-button>
+        </ion-content>
+      }
+    </ng-template>
+  </ion-modal>
 </ion-content>

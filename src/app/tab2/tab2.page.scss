@@ -1,0 +1,43 @@
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 16px;
+
+  .filter-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ion-color-medium);
+  }
+
+  .filter-select {
+    min-height: 36px;
+    font-size: 14px;
+    font-weight: 600;
+    --padding-start: 12px;
+    --padding-end: 12px;
+  }
+}
+
+.scan-prompt {
+  margin-top: 20%;
+  max-width: 320px;
+  margin-inline: auto;
+  color: var(--ion-color-medium);
+
+  .scan-hero-icon {
+    font-size: 64px;
+    color: var(--ion-color-primary);
+    margin-bottom: 12px;
+  }
+
+  h3 {
+    color: var(--ion-text-color);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .scan-btn {
+    margin-top: 20px;
+  }
+}

@@ -1,0 +1,136 @@
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 16px;
+
+  .filter-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ion-color-medium);
+  }
+
+  .filter-select {
+    min-height: 36px;
+    font-size: 14px;
+    font-weight: 600;
+    --padding-start: 12px;
+    --padding-end: 12px;
+  }
+}
+
+.modal-toolbar {
+  --padding-start: 8px;
+  --padding-end: 8px;
+}
+
+.empty-state {
+  margin-top: 25%;
+  color: var(--ion-color-medium);
+
+  .empty-icon {
+    font-size: 64px;
+    margin-bottom: 12px;
+  }
+}
+
+.badges-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.rating-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.detail-header {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+
+  .detail-cover {
+    width: 110px;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .detail-meta {
+    h2 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    p {
+      margin: 4px 0;
+      font-size: 14px;
+      color: var(--ion-color-medium);
+    }
+
+    .creator {
+      font-weight: 500;
+      color: var(--ion-text-color);
+      margin-bottom: 8px;
+    }
+  }
+}
+
+.detail-section {
+  margin-bottom: 20px;
+
+  .section-title {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+}
+
+.status-select-item {
+  --background: var(--ion-color-light);
+  border-radius: 8px;
+}
+
+.stars-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  ion-button {
+    --padding-start: 4px;
+    --padding-end: 4px;
+    font-size: 22px;
+  }
+
+  .clear-rating-btn {
+    font-size: 13px;
+    margin-left: 8px;
+  }
+}
+ 
+.delete-btn {
+  margin-top: 32px;
+}
+
+.modal-toolbar {
+  --min-height: 68px;
+  --padding-top: 12px;
+  --padding-bottom: 12px;
+  --padding-start: 14px;
+  --padding-end: 14px;
+}
+
+.modal-action-btn {
+  min-height: 40px;
+  font-weight: 600;
+  --padding-start: 14px;
+  --padding-end: 14px;
+}

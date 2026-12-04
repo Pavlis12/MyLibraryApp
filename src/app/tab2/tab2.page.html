@@ -1,34 +1,30 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
     <ion-title>Search</ion-title>
-    <ion-buttons slot="end">
-      <ion-button (click)="scanIsbn()">
-        <ion-icon slot="icon-only" name="barcode-outline"></ion-icon>
-      </ion-button>
-    </ion-buttons>
   </ion-toolbar>
   <ion-toolbar>
-    <ion-segment [(ngModel)]="selectedCategory" (ionChange)="onSearch()">
-      <ion-segment-button value="all">
-        <ion-label>All</ion-label>
-      </ion-segment-button>
-      <ion-segment-button value="book">
-        <ion-label>Books</ion-label>
-      </ion-segment-button>
-      <ion-segment-button value="movie">
-        <ion-label>Movies</ion-label>
-      </ion-segment-button>
-      <ion-segment-button value="series">
-        <ion-label>Series</ion-label>
-      </ion-segment-button>
-    </ion-segment>
+    <div class="filter-bar">
+      <span class="filter-label">Filter:</span>
+      <ion-select
+        [(ngModel)]="selectedCategory"
+        (ionChange)="onSearch()"
+        interface="popover"
+        fill="outline"
+        aria-label="Filter category"
+        class="filter-select">
+        <ion-select-option value="all">All</ion-select-option>
+        <ion-select-option value="book">Books</ion-select-option>
+        <ion-select-option value="movie">Movies</ion-select-option>
+        <ion-select-option value="series">Series</ion-select-option>
+      </ion-select>
+    </div>
   </ion-toolbar>
   <ion-toolbar>
     <ion-searchbar
       [(ngModel)]="searchQuery"
       (ionInput)="onSearch()"
       [debounce]="0"
-      placeholder="Search books, movies, series...">
+      placeholder="Search by name or ISBN...">
     </ion-searchbar>
   </ion-toolbar>
 </ion-header>
@@ -37,6 +33,16 @@
   @if (isLoading()) {
     <div class="ion-text-center ion-padding">
       <ion-spinner name="crescent"></ion-spinner>
+    </div>
+  } @else if (results().length === 0 && searchQuery.trim().length < 2) {
+    <div class="scan-prompt ion-text-center ion-padding">
+      <ion-icon name="barcode-outline" class="scan-hero-icon"></ion-icon>
+      <h3>Find books, movies & series</h3>
+      <p>Type a title above or scan the ISBN barcode on the back of a book.</p>
+      <ion-button expand="block" (click)="scanIsbn()" class="scan-btn">
+        <ion-icon slot="start" name="barcode-outline"></ion-icon>
+        Search with ISBN Barcode
+      </ion-button>
     </div>
   }
 

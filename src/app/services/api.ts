@@ -1,7 +1,8 @@
-import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { MediaItem } from '../models/media-item.model';
+
+import type { MediaItem } from '../models/media-item.model';
 
 @Injectable({
   providedIn: 'root'

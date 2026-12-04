@@ -1,15 +1,154 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title> Tab 3 </ion-title>
+    <ion-title>Stats</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Tab 3</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content [fullscreen]="true" class="ion-padding">
+  @if (totalItems() === 0) {
+    <div class="empty-state ion-text-center ion-padding">
+      <ion-icon name="stats-chart-outline" class="empty-icon"></ion-icon>
+      <h3>No statistics yet</h3>
+      <p>Add some books, movies, or series to your library and mark them as completed to see your progress.</p>
+    </div>
+  } @else {
+    <ion-grid class="stats-grid">
+      <ion-row>
+        <ion-col size="6">
+          <ion-card class="stat-card">
+            <ion-card-header>
+              <ion-icon name="library-outline" color="primary" class="card-icon"></ion-icon>
+              <ion-card-title>{{ totalItems() }}</ion-card-title>
+              <ion-card-subtitle>Total Saved</ion-card-subtitle>
+            </ion-card-header>
+          </ion-card>
+        </ion-col>
 
-  <app-explore-container name="Tab 3 page"></app-explore-container>
+        <ion-col size="6">
+          <ion-card class="stat-card">
+            <ion-card-header>
+              <ion-icon name="checkmark-circle-outline" color="success" class="card-icon"></ion-icon>
+              <ion-card-title>{{ completedCount() }}</ion-card-title>
+              <ion-card-subtitle>Completed</ion-card-subtitle>
+            </ion-card-header>
+          </ion-card>
+        </ion-col>
+      </ion-row>
+
+      <ion-row>
+        <ion-col size="6">
+          <ion-card class="stat-card">
+            <ion-card-header>
+              <ion-icon name="book-outline" color="tertiary" class="card-icon"></ion-icon>
+              <ion-card-title>{{ totalPagesRead() }}</ion-card-title>
+              <ion-card-subtitle>Pages Read</ion-card-subtitle>
+            </ion-card-header>
+          </ion-card>
+        </ion-col>
+
+        <ion-col size="6">
+          <ion-card class="stat-card">
+            <ion-card-header>
+              <ion-icon name="film-outline" color="secondary" class="card-icon"></ion-icon>
+              <ion-card-title>{{ totalWatchHours() }} h</ion-card-title>
+              <ion-card-subtitle>Watch Time</ion-card-subtitle>
+            </ion-card-header>
+          </ion-card>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+
+    <ion-card class="mix-card">
+      <ion-card-header>
+        <ion-card-subtitle>Collection Mix</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="mix-row">
+          <div class="mix-item">
+            <span class="mix-count">{{ booksCount() }}</span>
+            <span class="mix-label">Books</span>
+          </div>
+          <div class="mix-divider"></div>
+          <div class="mix-item">
+            <span class="mix-count">{{ moviesCount() }}</span>
+            <span class="mix-label">Movies</span>
+          </div>
+          <div class="mix-divider"></div>
+          <div class="mix-item">
+            <span class="mix-count">{{ seriesCount() }}</span>
+            <span class="mix-label">Series</span>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card class="summary-card">
+      <ion-card-header>
+        <div class="breakdown-header">
+          <ion-card-title>Library Breakdown</ion-card-title>
+          <ion-select
+            [value]="breakdownFilter()"
+            (ionChange)="onBreakdownFilterChange($event)"
+            interface="popover"
+            fill="outline"
+            aria-label="Filter breakdown"
+            class="breakdown-select">
+            <ion-select-option value="all">All</ion-select-option>
+            <ion-select-option value="book">Books</ion-select-option>
+            <ion-select-option value="movie">Movies</ion-select-option>
+            <ion-select-option value="series">Series</ion-select-option>
+          </ion-select>
+        </div>
+      </ion-card-header>
+
+      <ion-card-content>
+        <ion-list lines="full">
+          <ion-item>
+            <ion-icon slot="start" name="time-outline" color="medium"></ion-icon>
+            <ion-label>Planned</ion-label>
+            <ion-label slot="end" class="stat-value">
+              {{ plannedCount() }}
+            </ion-label>
+          </ion-item>
+
+          <ion-item>
+            <ion-icon slot="start" name="hourglass-outline" color="warning"></ion-icon>
+            <ion-label>In Progress</ion-label>
+            <ion-label slot="end" class="stat-value">
+              {{ inProgressCount() }}
+            </ion-label>
+          </ion-item>
+
+          <ion-item>
+            <ion-icon slot="start" name="checkmark-circle-outline" color="success"></ion-icon>
+            <ion-label>Completed</ion-label>
+            <ion-label slot="end" class="stat-value">
+              {{ filteredCompletedCount() }}
+            </ion-label>
+          </ion-item>
+
+          <ion-item>
+            <ion-icon slot="start" name="pricetag-outline" color="primary"></ion-icon>
+            <ion-label>Favorite Genre</ion-label>
+            <ion-label slot="end" class="stat-value">
+              {{ favoriteGenre() || '—' }}
+            </ion-label>
+          </ion-item>
+
+          <ion-item lines="none">
+            <ion-icon slot="start" name="star" color="warning"></ion-icon>
+            <ion-label>
+              Average Rating
+              @if (ratedItemsCount() > 0) {
+                <p>Based on {{ ratedItemsCount() }} rated items</p>
+              }
+            </ion-label>
+            <ion-label slot="end" class="stat-value">
+              {{ averageRating() ? averageRating() + ' / 5' : '—' }}
+            </ion-label>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+  }
 </ion-content>

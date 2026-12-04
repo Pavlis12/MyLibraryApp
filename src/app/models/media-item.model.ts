@@ -1,5 +1,5 @@
 export type MediaType = 'book' | 'movie' | 'series';
-export type ShelfStatus = 'planned' | 'in_progress' | 'completed';
+export type ProgressStatus = 'planned' | 'in_progress' | 'completed';
 
 export interface MediaItem {
   id: string;               
@@ -10,7 +10,7 @@ export interface MediaItem {
   pages?: number;             
   durationMinutes?: number;   
   genre?: string;
-  status: ShelfStatus;
+  status: ProgressStatus;
   rating?: number;            
   note?: string;
 }
