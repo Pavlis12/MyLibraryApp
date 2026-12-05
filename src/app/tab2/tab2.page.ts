@@ -9,9 +9,11 @@ import {
   IonContent,
   IonHeader,
   IonIcon,
+  IonInput,
   IonItem,
   IonLabel,
   IonList,
+  IonModal,
   IonSearchbar,
   IonSelect,
   IonSelectOption,
@@ -19,9 +21,10 @@ import {
   IonThumbnail,
   IonTitle,
   IonToolbar,
-  ToastController, IonSegmentButton } from '@ionic/angular';
+  ToastController,
+} from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { barcodeOutline } from 'ionicons/icons';
+import { addOutline, barcodeOutline, imageOutline } from 'ionicons/icons';
 
 import type { MediaItem, MediaType } from '../models/media-item.model';
 import { Api } from '../services/api';
@@ -32,7 +35,7 @@ import { Storage } from '../services/storage';
   templateUrl: 'tab2.page.html',
   styleUrls: ['tab2.page.scss'],
   standalone: true,
-  imports: [IonSegmentButton, 
+  imports: [
     FormsModule,
     IonHeader,
     IonToolbar,
@@ -50,6 +53,8 @@ import { Storage } from '../services/storage';
     IonBadge,
     IonButton,
     IonIcon,
+    IonModal,
+    IonInput,
   ],
 })
 export class Tab2Page {
@@ -63,11 +68,14 @@ export class Tab2Page {
   isLoading = signal(false);
   savedIds = signal(new Set<string>());
 
+  isAddModalOpen = signal(false);
+  newBook: Partial<MediaItem> = {};
+
   private searchId = 0;
   private debounceTimer?: ReturnType<typeof setTimeout>;
 
   constructor() {
-    addIcons({ barcodeOutline });
+    addIcons({ barcodeOutline, addOutline, imageOutline });
   }
 
   async ionViewWillEnter(): Promise<void> {
@@ -165,6 +173,54 @@ export class Tab2Page {
     await this.storage.saveItem(enriched);
 
     await this.showToast(`"${item.title}" added to library`, 'success');
+  }
+
+  openAddModal(): void {
+    this.newBook = { status: 'planned' };
+    this.isAddModalOpen.set(true);
+  }
+
+  onFileSelected(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) {
+      return;
+    }
+
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const scale = Math.min(300 / img.width, 450 / img.height, 1);
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      canvas.getContext('2d')?.drawImage(img, 0, 0, canvas.width, canvas.height);
+      this.newBook.coverUrl = canvas.toDataURL('image/jpeg', 0.8);
+      URL.revokeObjectURL(img.src);
+    };
+    img.src = URL.createObjectURL(file);
+  }
+
+  async saveCustomBook(): Promise<void> {
+    const title = this.newBook.title?.trim();
+    if (!title) {
+      await this.showToast('Please enter a book title', 'warning');
+      return;
+    }
+
+    const book: MediaItem = {
+      id: `custom-${Date.now()}`,
+      type: 'book',
+      title,
+      creator: this.newBook.creator?.trim() || 'Unknown author',
+      coverUrl: this.newBook.coverUrl || undefined,
+      genre: this.newBook.genre?.trim() || undefined,
+      pages: this.newBook.pages ? Number(this.newBook.pages) : undefined,
+      status: this.newBook.status || 'planned',
+    };
+
+    await this.storage.saveItem(book);
+    this.savedIds.update((s) => new Set(s).add(book.id));
+    this.isAddModalOpen.set(false);
+    await this.showToast(`"${book.title}" added to library`, 'success');
   }
 
   private async showToast(message: string, color: string): Promise<void> {

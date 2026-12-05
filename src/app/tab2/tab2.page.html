@@ -1,6 +1,11 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
     <ion-title>Search</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="openAddModal()" aria-label="Add custom book">
+        <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
   <ion-toolbar>
     <div class="filter-bar">
@@ -71,4 +76,93 @@
       </ion-item>
     }
   </ion-list>
+
+  <ion-modal [isOpen]="isAddModalOpen()" (didDismiss)="isAddModalOpen.set(false)">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-buttons slot="start">
+            <ion-button color="danger" fill="outline" (click)="isAddModalOpen.set(false)">
+              Cancel
+            </ion-button>
+          </ion-buttons>
+          <ion-title>Add Book</ion-title>
+          <ion-buttons slot="end">
+            <ion-button color="success" fill="solid" (click)="saveCustomBook()">
+              Save
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        <div class="ion-text-center ion-margin-bottom">
+          <img
+            [src]="newBook.coverUrl || 'https://placehold.co/100x150?text=No+Cover'"
+            alt="Book cover preview"
+            style="width: 100px; height: 150px; object-fit: cover; border-radius: 8px; display: block; margin: 0 auto 12px;" />
+
+          <input
+            #fileInput
+            type="file"
+            accept="image/*"
+            hidden
+            (change)="onFileSelected($event)" />
+
+          <ion-button fill="outline" size="small" (click)="fileInput.click()">
+            <ion-icon slot="start" name="image-outline"></ion-icon>
+            Choose Cover from Gallery
+          </ion-button>
+        </div>
+
+        <ion-input
+          [(ngModel)]="newBook.title"
+          label="Title *"
+          labelPlacement="stacked"
+          fill="outline"
+          placeholder="Enter book title"
+          class="ion-margin-bottom">
+        </ion-input>
+
+        <ion-input
+          [(ngModel)]="newBook.creator"
+          label="Author"
+          labelPlacement="stacked"
+          fill="outline"
+          placeholder="Enter author name"
+          class="ion-margin-bottom">
+        </ion-input>
+
+        <ion-input
+          [(ngModel)]="newBook.genre"
+          label="Genre"
+          labelPlacement="stacked"
+          fill="outline"
+          placeholder="e.g. Fantasy, Sci-Fi"
+          class="ion-margin-bottom">
+        </ion-input>
+
+        <ion-input
+          [(ngModel)]="newBook.pages"
+          label="Pages"
+          labelPlacement="stacked"
+          fill="outline"
+          type="number"
+          placeholder="e.g. 320"
+          class="ion-margin-bottom">
+        </ion-input>
+
+        <ion-select
+          [(ngModel)]="newBook.status"
+          label="Status"
+          labelPlacement="stacked"
+          fill="outline"
+          interface="popover">
+          <ion-select-option value="planned">Planned</ion-select-option>
+          <ion-select-option value="in_progress">In Progress</ion-select-option>
+          <ion-select-option value="completed">Completed</ion-select-option>
+        </ion-select>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
 </ion-content>
